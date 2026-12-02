@@ -20,5 +20,11 @@ will be added as the design develops.
 
 ## Credits
 
-Site built with AI assistance (layout). Electrical design, documentation, and all engineering content are my own work.
+- [three.js](https://threejs.org) for the 3D asteroid
+- [particles.js](https://github.com/VincentGarreau/particles.js) for the star background
+
+Site layout built with AI assistance. Electrical design, documentation, and all engineering content are my own work.
+
+## Acknowledgment
+
 Part of the Psyche Student Collaborations component of NASA's Psyche Mission.
