@@ -4,90 +4,732 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Psyche Cable Deployment System</title>
+  <meta name="description" content="A student capstone prototype for deploying a 1 km instrument cable on the surface of asteroid Psyche.">
   <style>
+    :root {
+      --bg: #05060f;
+      --panel: rgba(18, 20, 42, 0.72);
+      --border: #2b3160;
+      --text: #e8e8f0;
+      --muted: #a3a8c7;
+      --orange: #f9a03f;
+      --pink: #e0527f;
+      --blue: #7fb4ff;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      background: #05060f;
-      color: #e8e8f0;
-      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
       line-height: 1.6;
+      overflow-x: hidden;
     }
-    #stars {
-      position: fixed;
-      top: 0; left: 0;
-      width: 100%; height: 100%;
-      z-index: -1;
+    #stars { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; }
+    a { color: inherit; }
+
+    /* ---------- Top navigation ---------- */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 10;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 14px 28px;
+      background: rgba(5, 6, 15, 0.7);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     }
-    main {
-      max-width: 800px;
-      margin: 0 auto;
-      padding: 60px 20px;
+    .brand { font-weight: 700; letter-spacing: 0.16em; font-size: 0.85rem; text-decoration: none; }
+    .brand span { color: var(--orange); }
+    .nav-links a {
+      margin-left: 26px; text-decoration: none; color: var(--muted);
+      font-size: 0.9rem; transition: color 0.2s;
     }
-    h1 { font-size: 2.5rem; text-align: center; }
-    section {
-      background: rgba(20, 22, 45, 0.75);
-      border: 1px solid #333a66;
-      border-radius: 12px;
-      padding: 20px 28px;
-      margin-top: 30px;
+    .nav-links a:hover { color: var(--text); }
+
+    /* ---------- Hero (the first screen) ---------- */
+    .hero {
+      min-height: 100vh;
+      max-width: 1150px; margin: 0 auto; padding: 110px 28px 60px;
+      display: grid; grid-template-columns: 1.15fr 1fr; gap: 30px; align-items: center;
     }
-    img { max-width: 100%; border-radius: 8px; }
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.78rem; letter-spacing: 0.22em; text-transform: uppercase;
+      color: var(--orange);
+      border: 1px solid rgba(249, 160, 63, 0.4); border-radius: 999px;
+      padding: 6px 14px; margin-bottom: 22px;
+    }
+    h1 {
+      font-size: clamp(2.4rem, 5.4vw, 4.2rem);
+      line-height: 1.08; margin: 0 0 22px; letter-spacing: -0.01em;
+    }
+    .grad {
+      background: linear-gradient(90deg, var(--orange), var(--pink));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .lead { font-size: 1.15rem; color: var(--muted); max-width: 34em; margin: 0 0 30px; }
+    .buttons { display: flex; flex-wrap: wrap; gap: 14px; }
+    .btn {
+      display: inline-block; padding: 12px 24px; border-radius: 999px;
+      text-decoration: none; font-weight: 600; font-size: 0.95rem;
+      border: 1px solid var(--border); cursor: pointer;
+      background: transparent; color: var(--text); font-family: inherit;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+    .btn:hover { transform: translateY(-2px); border-color: var(--orange); }
+    .btn.primary {
+      background: linear-gradient(90deg, var(--orange), var(--pink));
+      border: none; color: #14060a;
+      box-shadow: 0 6px 26px rgba(224, 82, 127, 0.35);
+    }
+    .asteroid-wrap {
+      position: relative; width: 100%; max-width: 460px; margin: 0 auto;
+      aspect-ratio: 1 / 1;
+      animation: float 9s ease-in-out infinite;
+    }
+    .asteroid-wrap::before {
+      content: ""; position: absolute; inset: 8%;
+      background: radial-gradient(circle, rgba(249, 160, 63, 0.16), rgba(224, 82, 127, 0.07) 45%, transparent 70%);
+      filter: blur(12px);
+    }
+    #asteroid { position: relative; width: 100%; height: 100%; display: block; }
+    .asteroid-label {
+      position: absolute; bottom: 2%; left: 0; right: 0; text-align: center;
+      font-size: 0.72rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted);
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(-12px) rotate(-1.5deg); }
+      50%      { transform: translateY(12px) rotate(1.5deg); }
+    }
+
+    /* ---------- Shared section styles ---------- */
+    section { max-width: 1150px; margin: 0 auto; padding: 70px 28px; }
+    .kicker { font-size: 0.78rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--orange); }
+    h2 { font-size: clamp(1.7rem, 3.2vw, 2.4rem); margin: 6px 0 14px; line-height: 1.2; }
+    .section-intro { color: var(--muted); max-width: 46em; margin: 0 0 34px; }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+      padding: 24px 26px;
+      transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+    }
+    .card:hover { transform: translateY(-4px); border-color: rgba(249, 160, 63, 0.6); box-shadow: 0 12px 34px rgba(0, 0, 0, 0.4); }
+    .card h3 { margin: 0 0 8px; font-size: 1.15rem; }
+    .card p { margin: 0; color: var(--muted); font-size: 0.97rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+
+    /* ---------- Numbers strip ---------- */
+    .stats {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
+      padding-top: 10px; padding-bottom: 30px;
+    }
+    .stat { text-align: center; padding: 22px 10px; }
+    .stat .num { font-size: clamp(1.9rem, 3.6vw, 2.8rem); font-weight: 700; line-height: 1.1; }
+    .stat .lbl { color: var(--muted); font-size: 0.85rem; margin-top: 6px; }
+
+    /* ---------- Mechanism demo ---------- */
+    .demo { padding: 22px; }
+    .demo:hover { transform: none; }
+    .demo svg { width: 100%; height: auto; display: block; }
+    .svg-label { fill: #a3a8c7; font-size: 13px; letter-spacing: 0.12em; font-family: inherit; }
+    .panel {
+      display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 16px; align-items: center;
+      margin-top: 14px; padding-top: 18px; border-top: 1px solid var(--border);
+    }
+    .readout .k { font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
+    .readout .v { font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .bar { height: 6px; border-radius: 3px; background: #1c2044; margin-top: 16px; overflow: hidden; }
+    .bar div { height: 100%; width: 0; background: linear-gradient(90deg, var(--orange), var(--pink)); }
+    .note { color: var(--muted); font-size: 0.8rem; margin: 12px 0 0; }
+    .steps { margin-top: 26px; }
+    .step-num {
+      display: inline-flex; width: 30px; height: 30px; border-radius: 50%;
+      align-items: center; justify-content: center; margin-bottom: 10px;
+      background: rgba(249, 160, 63, 0.15); color: var(--orange); font-weight: 700; font-size: 0.9rem;
+    }
+
+    /* ---------- Teams ---------- */
+    .team-tag {
+      display: inline-block; font-size: 0.7rem; letter-spacing: 0.16em; text-transform: uppercase;
+      padding: 3px 10px; border-radius: 999px; margin-bottom: 12px;
+      background: rgba(127, 180, 255, 0.12); color: var(--blue);
+    }
+    .card ul { margin: 12px 0 0; padding-left: 18px; color: var(--muted); font-size: 0.93rem; }
+    .card li { margin-bottom: 4px; }
+    .soon { display: inline-block; margin-top: 16px; font-size: 0.85rem; color: var(--orange); text-decoration: none; }
+
+    /* ---------- Roadmap ---------- */
+    .timeline { position: relative; margin-left: 8px; padding-left: 30px; border-left: 2px solid var(--border); }
+    .tl-item { position: relative; padding-bottom: 28px; }
+    .tl-item::before {
+      content: ""; position: absolute; left: -38px; top: 6px;
+      width: 14px; height: 14px; border-radius: 50%;
+      background: var(--bg); border: 2px solid var(--muted);
+    }
+    .tl-item.done::before { background: var(--orange); border-color: var(--orange); }
+    .tl-item.now::before { border-color: var(--orange); box-shadow: 0 0 0 0 rgba(249, 160, 63, 0.6); animation: pulse 2s infinite; }
+    @keyframes pulse { to { box-shadow: 0 0 0 12px rgba(249, 160, 63, 0); } }
+    .tl-date { font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--orange); }
+    .tl-item h3 { margin: 2px 0 4px; font-size: 1.08rem; }
+    .tl-item p { margin: 0; color: var(--muted); font-size: 0.95rem; max-width: 44em; }
+
+    footer {
+      max-width: 1150px; margin: 0 auto; padding: 34px 28px 50px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      color: #7f84a6; font-size: 0.78rem;
+    }
+
+    /* ---------- Fade-in when you scroll to something ---------- */
+    .js .reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .js .reveal.in { opacity: 1; transform: none; }
+
+    /* ---------- Phones and small screens ---------- */
+    @media (max-width: 820px) {
+      .hero { grid-template-columns: 1fr; text-align: center; padding-top: 96px; }
+      .lead { margin-left: auto; margin-right: auto; }
+      .buttons { justify-content: center; }
+      .asteroid-wrap { max-width: 300px; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .panel { grid-template-columns: 1fr 1fr; }
+      .nav-links { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .asteroid-wrap, .tl-item.now::before { animation: none; }
+      html { scroll-behavior: auto; }
+    }
   </style>
 </head>
 <body>
   <canvas id="stars"></canvas>
 
-  <main>
-    <h1>Psyche Cable Deployment System</h1>
+  <nav>
+    <a class="brand" href="#top">PSYCHE <span>/</span> CABLE DEPLOYMENT</a>
+    <div class="nav-links">
+      <a href="#challenge">Challenge</a>
+      <a href="#design">Design</a>
+      <a href="#teams">Teams</a>
+      <a href="#roadmap">Roadmap</a>
+    </div>
+  </nav>
 
-    <section>
-      <h2>Overview</h2>
-      <p>Write about your project here.</p>
-    </section>
+  <!-- ================= HERO ================= -->
+  <header class="hero" id="top">
+    <div>
+      <div class="eyebrow">NASA Psyche Mission &middot; Student Capstone</div>
+      <h1>Deploying <span class="grad">1&nbsp;km of cable</span> on a metal world</h1>
+      <p class="lead">
+        We are a six-person engineering team at Arizona State University building a prototype
+        cable deployment system for asteroid Psyche, where gravity is only about 1.5% of Earth's.
+      </p>
+      <div class="buttons">
+        <a class="btn primary" href="#design">See how it works</a>
+        <a class="btn" href="#teams">Meet the teams</a>
+      </div>
+    </div>
+    <div class="asteroid-wrap">
+      <canvas id="asteroid" aria-label="Rotating 3D model of an asteroid"></canvas>
+      <div class="asteroid-label">16 Psyche &middot; artist's concept</div>
+    </div>
+  </header>
 
-    <section>
-      <h2>Design</h2>
-      <p>Describe your design here.</p>
-      <!-- To show a picture you uploaded: <img src="photo-name.jpg" alt="description"> -->
-    </section>
-  </main>
+  <!-- ================= NUMBERS ================= -->
+  <section class="stats">
+    <div class="card stat reveal"><div class="num grad"><span data-count="1">0</span> km</div><div class="lbl">of instrument cable to deploy</div></div>
+    <div class="card stat reveal"><div class="num grad"><span data-count="1.5" data-decimals="1">0</span>%</div><div class="lbl">of Earth's gravity on Psyche</div></div>
+    <div class="card stat reveal"><div class="num grad"><span data-count="50">0</span> lb</div><div class="lbl">mass limit for the system</div></div>
+    <div class="card stat reveal"><div class="num grad">$<span data-count="4000">0</span></div><div class="lbl">total project budget</div></div>
+  </section>
+
+  <!-- ================= THE CHALLENGE ================= -->
+  <section id="challenge">
+    <div class="kicker reveal">The challenge</div>
+    <h2 class="reveal">Nothing built for the Moon works here</h2>
+    <p class="section-intro reveal">
+      Future surface missions to Psyche would need to lay a 1 km instrument cable across the asteroid.
+      Today there is no proven way to do that. Existing cable-laying concepts were designed for the Moon,
+      where gravity is far stronger, and they cannot be reused as they are.
+    </p>
+    <div class="grid-3">
+      <div class="card reveal">
+        <h3>Almost no gravity</h3>
+        <p>At roughly 1.5% of Earth's gravity, a cable will not settle and stay on the surface under its own weight.</p>
+      </div>
+      <div class="card reveal">
+        <h3>Almost no traction</h3>
+        <p>Surface robots can barely grip the ground, so dragging or driving a cable into place is not reliable.</p>
+      </div>
+      <div class="card reveal">
+        <h3>A fragile payload</h3>
+        <p>The cable carries fiber optic and copper lines. It has to be placed accurately without being crushed, kinked, or over-tensioned.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= THE DESIGN ================= -->
+  <section id="design">
+    <div class="kicker reveal">Our design</div>
+    <h2 class="reveal">A motor-driven dual-wheel feed</h2>
+    <p class="section-intro reveal">
+      The cable passes between two opposing grooved wheels that pinch it. Each wheel has its own motor,
+      so spinning them feeds the cable out through guide tubes. A sensor at the exit watches for a node
+      near the end of the cable and tells the motor controller to ramp down, bringing the cable to a
+      smooth stop without a brake that would add tension.
+    </p>
+
+    <div class="card demo reveal" id="demo">
+      <svg viewBox="0 0 800 400" role="img" aria-label="Animated diagram of the dual-wheel cable feed">
+        <defs>
+          <linearGradient id="cableFade" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="800" y2="0">
+            <stop offset="0.85" stop-color="#f9a03f"/>
+            <stop offset="1" stop-color="#f9a03f" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+
+        <!-- motors and shafts -->
+        <line x1="400" y1="72" x2="400" y2="137" stroke="#4a5190" stroke-width="6"/>
+        <line x1="400" y1="263" x2="400" y2="328" stroke="#4a5190" stroke-width="6"/>
+        <rect x="355" y="28" width="90" height="44" rx="8" fill="#141735" stroke="#4a5190" stroke-width="2"/>
+        <rect x="355" y="328" width="90" height="44" rx="8" fill="#141735" stroke="#4a5190" stroke-width="2"/>
+        <text class="svg-label" x="400" y="55" text-anchor="middle">MOTOR A</text>
+        <text class="svg-label" x="400" y="355" text-anchor="middle">MOTOR B</text>
+
+        <!-- cable supply spool -->
+        <circle cx="110" cy="200" r="64" fill="#0d0f24" stroke="#4a5190" stroke-width="2"/>
+        <circle id="winding" cx="110" cy="200" r="54" fill="none" stroke="#f9a03f" stroke-width="5" stroke-dasharray="3 3" opacity="0.8"/>
+        <g id="spool">
+          <line x1="110" y1="180" x2="110" y2="220" stroke="#7fb4ff" stroke-width="3"/>
+          <line x1="90" y1="200" x2="130" y2="200" stroke="#7fb4ff" stroke-width="3"/>
+        </g>
+        <circle cx="110" cy="200" r="7" fill="#7fb4ff"/>
+        <text class="svg-label" x="110" y="292" text-anchor="middle">CABLE SUPPLY</text>
+
+        <!-- guide tubes -->
+        <rect x="200" y="189" width="120" height="22" rx="4" fill="none" stroke="#4a5190" stroke-width="2"/>
+        <rect x="480" y="189" width="120" height="22" rx="4" fill="none" stroke="#4a5190" stroke-width="2"/>
+        <text class="svg-label" x="260" y="236" text-anchor="middle">FEED TUBE</text>
+        <text class="svg-label" x="540" y="236" text-anchor="middle">GUIDE TUBE</text>
+
+        <!-- cable -->
+        <line x1="174" y1="200" x2="800" y2="200" stroke="url(#cableFade)" stroke-width="5" opacity="0.35"/>
+        <line id="cable" x1="174" y1="200" x2="800" y2="200" stroke="url(#cableFade)" stroke-width="5" stroke-dasharray="16 10"/>
+        <circle id="node" cx="174" cy="200" r="8" fill="#fff" stroke="#e0527f" stroke-width="3" visibility="hidden"/>
+
+        <!-- drive wheels -->
+        <g id="wheelA">
+          <circle cx="400" cy="137" r="58" fill="#10132c" stroke="#7fb4ff" stroke-width="3"/>
+          <line x1="400" y1="85" x2="400" y2="189" stroke="#7fb4ff" stroke-width="3"/>
+          <line x1="348" y1="137" x2="452" y2="137" stroke="#7fb4ff" stroke-width="3"/>
+          <circle cx="400" cy="137" r="9" fill="#7fb4ff"/>
+        </g>
+        <g id="wheelB">
+          <circle cx="400" cy="263" r="58" fill="#10132c" stroke="#7fb4ff" stroke-width="3"/>
+          <line x1="400" y1="211" x2="400" y2="315" stroke="#7fb4ff" stroke-width="3"/>
+          <line x1="348" y1="263" x2="452" y2="263" stroke="#7fb4ff" stroke-width="3"/>
+          <circle cx="400" cy="263" r="9" fill="#7fb4ff"/>
+        </g>
+        <text class="svg-label" x="478" y="120">DRIVE WHEELS</text>
+
+        <!-- node sensor -->
+        <line x1="650" y1="172" x2="650" y2="192" stroke="#e0527f" stroke-width="2" stroke-dasharray="3 3"/>
+        <rect x="630" y="140" width="40" height="32" rx="6" fill="#141735" stroke="#4a5190" stroke-width="2"/>
+        <circle id="led" cx="650" cy="156" r="6" fill="#3a3f66"/>
+        <text class="svg-label" x="650" y="126" text-anchor="middle">NODE SENSOR</text>
+      </svg>
+
+      <div class="bar"><div id="progress"></div></div>
+      <div class="panel">
+        <div class="readout"><div class="k">Cable deployed</div><div class="v"><span id="rLen">0</span> m</div></div>
+        <div class="readout"><div class="k">Motor speed</div><div class="v"><span id="rSpd">0</span>%</div></div>
+        <div class="readout"><div class="k">Status</div><div class="v" id="rStatus" style="font-size:1rem">Standby</div></div>
+        <button class="btn primary" id="runBtn" type="button">Run deployment</button>
+      </div>
+      <p class="note">Concept animation, sped up for viewing. It shows the control sequence, not measured test data.</p>
+    </div>
+
+    <div class="grid-3 steps">
+      <div class="card reveal"><div class="step-num">1</div><h3>Feed</h3><p>Two motor-driven wheels grip the cable and push it out through the guide tube at a controlled speed.</p></div>
+      <div class="card reveal"><div class="step-num">2</div><h3>Detect</h3><p>A sensor at the exit detects a node placed near the end of the cable and signals the motor controller.</p></div>
+      <div class="card reveal"><div class="step-num">3</div><h3>Ramp down</h3><p>The motors slow gradually so the cable stops once it is fully deployed, with no braking force on the line.</p></div>
+    </div>
+  </section>
+
+  <!-- ================= TEAMS ================= -->
+  <section id="teams">
+    <div class="kicker reveal">The team</div>
+    <h2 class="reveal">Six engineers, three subteams</h2>
+    <p class="section-intro reveal">
+      The project is split into three two-person subteams that design, build, and test in parallel.
+    </p>
+    <!--
+      TO ADD NAMES: put a line like  <p>Jane Doe &middot; John Smith</p>  under any <h3> below.
+      TO LINK A CARD TO ITS OWN PAGE: once you create electrical.html, change
+        <span class="soon">Full page coming soon</span>
+      to
+        <a class="soon" href="electrical.html">Read more &rarr;</a>
+    -->
+    <div class="grid-3">
+      <div class="card reveal">
+        <div class="team-tag">Electrical</div>
+        <h3>Power, sensing, and control</h3>
+        <p>Drives the motors, reads the sensors, and runs the ramp-down sequence that stops the cable.</p>
+        <ul>
+          <li>Motor drivers and speed control</li>
+          <li>Node detection sensor</li>
+          <li>Speed and distance sensing</li>
+          <li>Power budget and circuit protection</li>
+        </ul>
+        <span class="soon">Full page coming soon</span>
+      </div>
+      <div class="card reveal">
+        <div class="team-tag">Mechanical</div>
+        <h3>Wheels, frame, and materials</h3>
+        <p>Designs the hardware that grips and guides the cable without damaging it.</p>
+        <ul>
+          <li>Grooved pinch wheels</li>
+          <li>Feed and guide tubes</li>
+          <li>Frame and motor mounts</li>
+          <li>Materials for vacuum, dust, and extreme temperatures</li>
+        </ul>
+        <span class="soon">Full page coming soon</span>
+      </div>
+      <div class="card reveal">
+        <div class="team-tag">Simulation</div>
+        <h3>Modeling low-gravity deployment</h3>
+        <p>Predicts how the cable behaves on Psyche, where we cannot test directly.</p>
+        <ul>
+          <li>Cable trajectory and landing distance</li>
+          <li>Deployed length, speed, and tension over time</li>
+          <li>Real-time visualization</li>
+          <li>Comparison against scale-model tests</li>
+        </ul>
+        <span class="soon">Full page coming soon</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ROADMAP ================= -->
+  <section id="roadmap">
+    <div class="kicker reveal">Roadmap</div>
+    <h2 class="reveal">Where the project stands</h2>
+    <div class="timeline">
+      <div class="tl-item done reveal">
+        <div class="tl-date">Fall 2026 &middot; Complete</div>
+        <h3>Concept approved</h3>
+        <p>Our sponsor approved the dual-wheel design concept and the three-subteam structure. Tasks and internal deadlines are assigned.</p>
+      </div>
+      <div class="tl-item now reveal">
+        <div class="tl-date">Now &middot; In progress</div>
+        <h3>Detailed design</h3>
+        <p>Electrical: component selection, power budget, and schematic. Mechanical: material selection and first model. Simulation: variables, interface, and first model.</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-date">January 30, 2027</div>
+        <h3>Mechanical prototype and first simulation</h3>
+        <p>A scaled-down build of the feed mechanism for early testing, alongside the first working simulation.</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-date">February 15, 2027</div>
+        <h3>Electrical prototype</h3>
+        <p>Motor control and node detection running on the prototype hardware.</p>
+      </div>
+      <div class="tl-item reveal">
+        <div class="tl-date">Spring 2027</div>
+        <h3>Test, compare, iterate</h3>
+        <p>Grip, slip, cable damage, and node detection tests at several speeds, with 50 or more sensor trials per condition. Results are checked against the simulation and the design is revised.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <!-- Check this wording against the disclaimer your sponsor gave you before publishing. -->
+    <p>
+      This work was created in partial fulfillment of Arizona State University Capstone Course "EGR 401".
+      The work is a result of the Psyche Student Collaborations component of NASA's Psyche Mission
+      (<a href="https://psyche.asu.edu">https://psyche.asu.edu</a>). "Psyche: A Journey to a Metal World"
+      [Contract number NNM16AA09C] is part of the NASA Discovery Program mission to solar system targets.
+      Trade names and trademarks of ASU and NASA are used in this work for identification only. Their usage
+      does not constitute an official endorsement, either expressed or implied, by Arizona State University
+      or National Aeronautics and Space Administration. The content is solely the responsibility of the
+      authors and does not necessarily represent the official views of ASU or NASA.
+    </p>
+  </footer>
 
   <script>
-    const canvas = document.getElementById('stars');
-    const ctx = canvas.getContext('2d');
-    let stars = [];
+    document.documentElement.classList.add('js');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    function setup() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
+    /* =========================================================
+       1. STARFIELD  (twinkling stars + the occasional shooting star)
+       ========================================================= */
+    const starCanvas = document.getElementById('stars');
+    const sctx = starCanvas.getContext('2d');
+    let stars = [], W = 0, H = 0, shooter = null, nextShooter = 3;
+    const STAR_COLORS = ['#ffffff', '#ffffff', '#ffffff', '#bcd4ff', '#ffd9b0'];
+
+    function setupStars() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth; H = window.innerHeight;
+      starCanvas.width = W * dpr; starCanvas.height = H * dpr;
+      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const count = Math.min(520, Math.round(W * H / 3800));   // more stars on bigger screens
       stars = [];
-      for (let i = 0; i < 300; i++) {
+      for (let i = 0; i < count; i++) {
         stars.push({
-          x: Math.random() * canvas.width,
-          y: Math.random() * canvas.height,
-          size: Math.random() * 1.5 + 0.3,
-          speed: Math.random() * 0.02 + 0.005,
-          phase: Math.random() * Math.PI * 2
+          x: Math.random() * W,
+          y: Math.random() * H,
+          size: Math.random() * 1.4 + 0.3,
+          speed: Math.random() * 0.05 + 0.025,   // TWINKLE SPEED: bigger numbers = faster
+          phase: Math.random() * Math.PI * 2,
+          color: STAR_COLORS[Math.floor(Math.random() * STAR_COLORS.length)]
         });
       }
     }
 
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    function drawStars(dt) {
+      sctx.clearRect(0, 0, W, H);
       for (const s of stars) {
-        s.phase += s.speed;
-        ctx.globalAlpha = 0.5 + 0.5 * Math.sin(s.phase);
-        ctx.fillStyle = 'white';
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
-        ctx.fill();
+        s.phase += s.speed * dt * 60;
+        sctx.globalAlpha = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(s.phase));
+        sctx.fillStyle = s.color;
+        sctx.beginPath();
+        sctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        sctx.fill();
       }
-      requestAnimationFrame(draw);
+      // shooting star
+      nextShooter -= dt;
+      if (!shooter && nextShooter <= 0) {
+        shooter = { x: Math.random() * W * 0.8, y: Math.random() * H * 0.4, life: 0 };
+        nextShooter = 5 + Math.random() * 6;
+      }
+      if (shooter) {
+        shooter.life += dt;
+        const p = shooter.life / 0.9;
+        const hx = shooter.x + p * 320, hy = shooter.y + p * 130;
+        const g = sctx.createLinearGradient(hx - 110, hy - 45, hx, hy);
+        g.addColorStop(0, 'rgba(255,255,255,0)');
+        g.addColorStop(1, 'rgba(255,255,255,' + (1 - p) + ')');
+        sctx.globalAlpha = 1;
+        sctx.strokeStyle = g; sctx.lineWidth = 1.6;
+        sctx.beginPath(); sctx.moveTo(hx - 110, hy - 45); sctx.lineTo(hx, hy); sctx.stroke();
+        if (p >= 1) shooter = null;
+      }
+      sctx.globalAlpha = 1;
     }
 
-    window.addEventListener('resize', setup);
-    setup();
-    draw();
+    /* =========================================================
+       2. ASTEROID  (a real 3D model, generated and lit by code)
+       ========================================================= */
+    const astCanvas = document.getElementById('asteroid');
+    const actx = astCanvas.getContext('2d');
+    let astSize = 0, astVisible = true;
+
+    // Fixed "seed" so the asteroid has the same shape every time the page loads.
+    let seed = 16;
+    function rand() {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    }
+    const norm = v => { const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; };
+
+    // Start from a 20-sided shape and split every triangle into 4, three times (1,280 faces).
+    function buildAsteroid() {
+      const t = (1 + Math.sqrt(5)) / 2;
+      let verts = [[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]].map(norm);
+      let faces = [[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],
+                   [3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+      for (let s = 0; s < 3; s++) {
+        const cache = {}, next = [];
+        const mid = (a, b) => {
+          const key = a < b ? a + '_' + b : b + '_' + a;
+          if (cache[key] === undefined) {
+            const A = verts[a], B = verts[b];
+            verts.push(norm([A[0] + B[0], A[1] + B[1], A[2] + B[2]]));
+            cache[key] = verts.length - 1;
+          }
+          return cache[key];
+        };
+        for (const [a, b, c] of faces) {
+          const ab = mid(a, b), bc = mid(b, c), ca = mid(c, a);
+          next.push([a, ab, ca], [b, bc, ab], [c, ca, bc], [ab, bc, ca]);
+        }
+        faces = next;
+      }
+      // Lumps: a few overlapping waves pushed in and out of the surface.
+      const waves = [];
+      for (let i = 0; i < 7; i++) {
+        const freq = 1.2 + i * 0.75;
+        waves.push({ k: norm([rand() - 0.5, rand() - 0.5, rand() - 0.5]).map(x => x * freq), ph: rand() * 6.28, amp: 0.13 / (1 + i * 0.55) });
+      }
+      // Craters: dents with a slightly raised rim.
+      const craters = [];
+      for (let i = 0; i < 9; i++) {
+        craters.push({ c: norm([rand() - 0.5, rand() - 0.5, rand() - 0.5]), r: 0.18 + rand() * 0.3, d: 0.05 + rand() * 0.08 });
+      }
+      verts = verts.map(p => {
+        let r = 1;
+        for (const w of waves) r += w.amp * Math.sin(w.k[0] * p[0] + w.k[1] * p[1] + w.k[2] * p[2] + w.ph);
+        for (const cr of craters) {
+          const ang = Math.acos(Math.max(-1, Math.min(1, p[0] * cr.c[0] + p[1] * cr.c[1] + p[2] * cr.c[2])));
+          const q = ang / cr.r;
+          if (q < 1) r -= cr.d * (1 - q * q);
+          else if (q < 1.25) r += cr.d * 0.25 * (1 - (q - 1) / 0.25);
+        }
+        return [p[0] * r * 1.22, p[1] * r * 0.98, p[2] * r * 0.9];   // stretched into a potato shape
+      });
+      const tints = faces.map(() => 0.88 + rand() * 0.24);
+      return { verts, faces, tints };
+    }
+    const asteroid = buildAsteroid();
+    const LIGHT = norm([-0.55, 0.62, 0.56]);   // where the "sun" is
+    let spin = 0.6;
+
+    function sizeAsteroid() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      astSize = astCanvas.clientWidth;
+      astCanvas.width = astCanvas.height = Math.round(astSize * dpr);
+      actx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawAsteroid(dt) {
+      spin += dt * 0.22;   // ROTATION SPEED
+      const cy = Math.cos(spin), sy = Math.sin(spin);
+      const cx = Math.cos(0.38), sx = Math.sin(0.38);
+      const cz = Math.cos(0.22), sz = Math.sin(0.22);
+      const pts = asteroid.verts.map(p => {
+        let x = p[0] * cy + p[2] * sy, z = -p[0] * sy + p[2] * cy, y = p[1];
+        let y2 = y * cx - z * sx, z2 = y * sx + z * cx;
+        return [x * cz - y2 * sz, x * sz + y2 * cz, z2];
+      });
+      const scale = astSize * 0.33, mid = astSize / 2;
+      const visible = [];
+      for (let i = 0; i < asteroid.faces.length; i++) {
+        const f = asteroid.faces[i], a = pts[f[0]], b = pts[f[1]], c = pts[f[2]];
+        const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+        const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+        let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+        if (nz <= 0) continue;   // facing away from the camera
+        const l = Math.hypot(nx, ny, nz);
+        const lit = Math.max(0, (nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]) / l);
+        visible.push({ a, b, c, z: a[2] + b[2] + c[2], shade: (0.05 + 0.95 * lit) * asteroid.tints[i], lit });
+      }
+      visible.sort((p, q) => p.z - q.z);
+      actx.clearRect(0, 0, astSize, astSize);
+      actx.lineJoin = 'round'; actx.lineWidth = 0.8;
+      for (const t of visible) {
+        const r = Math.min(255, 168 * t.shade + 40 * t.lit * t.lit);
+        const g = Math.min(255, 152 * t.shade + 22 * t.lit * t.lit);
+        const b = Math.min(255, 146 * t.shade);
+        const col = 'rgb(' + (r | 0) + ',' + (g | 0) + ',' + (b | 0) + ')';
+        actx.fillStyle = col; actx.strokeStyle = col;
+        actx.beginPath();
+        actx.moveTo(mid + t.a[0] * scale, mid - t.a[1] * scale);
+        actx.lineTo(mid + t.b[0] * scale, mid - t.b[1] * scale);
+        actx.lineTo(mid + t.c[0] * scale, mid - t.c[1] * scale);
+        actx.closePath(); actx.fill(); actx.stroke();
+      }
+    }
+
+    /* =========================================================
+       3. CABLE FEED DEMO
+       ========================================================= */
+    const el = id => document.getElementById(id);
+    const demo = { state: 'idle', len: 0, speed: 0, angle: 0, dash: 0 };
+    const TOTAL = 1000, DETECT_AT = 900, VMAX = 110;   // meters, meters, demo meters-per-second
+
+    function startDemo() {
+      demo.state = 'run'; demo.len = 0; demo.speed = 0;
+      el('runBtn').textContent = 'Running...'; el('runBtn').disabled = true;
+    }
+    function stepDemo(dt) {
+      if (demo.state === 'run') {
+        demo.speed = Math.min(1, demo.speed + dt * 1.2);
+        if (demo.len >= DETECT_AT) demo.state = 'ramp';
+      } else if (demo.state === 'ramp') {
+        // slow down so the cable stops right at the full length
+        const left = Math.max(0, TOTAL - demo.len);
+        demo.speed = Math.max(0.04, Math.sqrt(left / (TOTAL - DETECT_AT)));
+        if (left <= 0.5) {
+          demo.state = 'done'; demo.len = TOTAL; demo.speed = 0;
+          el('runBtn').textContent = 'Run again'; el('runBtn').disabled = false;
+        }
+      }
+      if (demo.state === 'run' || demo.state === 'ramp') {
+        demo.len = Math.min(TOTAL, demo.len + demo.speed * VMAX * dt);
+        demo.angle += demo.speed * 300 * dt;
+        demo.dash -= demo.speed * 160 * dt;
+      }
+      el('wheelA').setAttribute('transform', 'rotate(' + demo.angle + ' 400 137)');
+      el('wheelB').setAttribute('transform', 'rotate(' + (-demo.angle) + ' 400 263)');
+      el('spool').setAttribute('transform', 'rotate(' + (demo.angle * 0.7) + ' 110 200)');
+      el('cable').setAttribute('stroke-dashoffset', demo.dash);
+      el('winding').setAttribute('r', 54 - 34 * demo.len / TOTAL);
+      // the node rides along the cable near its end
+      const nodeX = 174 + (demo.len - 780) / (DETECT_AT - 780) * (650 - 174);
+      el('node').setAttribute('cx', nodeX);
+      el('node').setAttribute('visibility', demo.len >= 780 && nodeX < 780 ? 'visible' : 'hidden');
+      const detected = demo.state === 'ramp' || demo.state === 'done';
+      el('led').setAttribute('fill', detected ? '#e0527f' : (demo.state === 'run' ? '#5fe08a' : '#3a3f66'));
+      el('rLen').textContent = Math.round(demo.len).toLocaleString();
+      el('rSpd').textContent = Math.round(demo.speed * 100);
+      el('progress').style.width = (demo.len / TOTAL * 100) + '%';
+      el('rStatus').textContent =
+        demo.state === 'idle' ? 'Standby' :
+        demo.state === 'run'  ? 'Feeding cable' :
+        demo.state === 'ramp' ? 'Node detected, ramping down' : 'Deployment complete';
+    }
+    el('runBtn').addEventListener('click', startDemo);
+
+    /* =========================================================
+       4. SCROLL EFFECTS  (fade-ins, counting numbers, auto-start demo)
+       ========================================================= */
+    function countUp(span) {
+      const target = parseFloat(span.dataset.count), dec = parseInt(span.dataset.decimals || '0', 10);
+      const fmt = v => dec ? v.toFixed(dec) : Math.round(v).toLocaleString();
+      if (reduceMotion) { span.textContent = fmt(target); return; }
+      const t0 = performance.now();
+      (function tick(now) {
+        const p = Math.min(1, (now - t0) / 1400), eased = 1 - Math.pow(1 - p, 3);
+        span.textContent = fmt(target * eased);
+        if (p < 1) requestAnimationFrame(tick);
+      })(t0);
+    }
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(entries => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          e.target.classList.add('in');
+          e.target.querySelectorAll('[data-count]').forEach(countUp);
+          if (e.target.id === 'demo' && demo.state === 'idle' && !reduceMotion) startDemo();
+          io.unobserve(e.target);
+        }
+      }, { threshold: 0.2 });
+      document.querySelectorAll('.reveal').forEach((n, i) => {
+        n.style.transitionDelay = (i % 3) * 90 + 'ms';
+        io.observe(n);
+      });
+      new IntersectionObserver(es => { astVisible = es[0].isIntersecting; }).observe(astCanvas);
+    } else {
+      document.querySelectorAll('.reveal').forEach(n => n.classList.add('in'));
+      document.querySelectorAll('[data-count]').forEach(s => { s.textContent = s.dataset.count; });
+    }
+
+    /* =========================================================
+       5. MAIN LOOP
+       ========================================================= */
+    let last = performance.now();
+    function frame(now) {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      drawStars(dt);
+      if (astVisible) drawAsteroid(dt);
+      stepDemo(dt);
+      requestAnimationFrame(frame);
+    }
+    window.addEventListener('resize', () => { setupStars(); sizeAsteroid(); if (reduceMotion) { drawStars(0); drawAsteroid(0); } });
+    setupStars(); sizeAsteroid();
+    if (reduceMotion) { drawStars(0); drawAsteroid(0); stepDemo(0); }
+    else requestAnimationFrame(frame);
   </script>
 </body>
 </html>
