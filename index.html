@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Psyche Cable Deployment System</title>
-  <meta name="description" content="A student capstone prototype for deploying a 1 km instrument cable on the surface of asteroid Psyche.">
+  <title>Vedaa Ubale | Psyche Cable Deployment System | NASA Psyche Mission Capstone</title>
+  <meta name="description" content="Engineering documentation by Vedaa Ubale for a NASA Psyche Mission capstone: a prototype system for deploying a 1 km instrument cable on asteroid Psyche.">
   <style>
     :root {
       --bg: #05060f;
@@ -17,7 +17,9 @@
       --blue: #7fb4ff;
     }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    /* --wrap is how wide the content is allowed to get. Text also grows a little on big screens. */
+    :root { --wrap: min(1600px, 92vw); }
+    html { scroll-behavior: smooth; font-size: clamp(16px, 0.5vw + 9px, 19px); }
     body {
       margin: 0;
       background: var(--bg);
@@ -49,18 +51,24 @@
     /* ---------- Hero (the first screen) ---------- */
     .hero {
       min-height: 100vh;
-      max-width: 1150px; margin: 0 auto; padding: 110px 28px 60px;
-      display: grid; grid-template-columns: 1.15fr 1fr; gap: 30px; align-items: center;
+      max-width: var(--wrap); margin: 0 auto; padding: 110px 0 60px;
+      display: grid; grid-template-columns: 1.15fr 1fr; gap: 40px; align-items: center;
     }
     .eyebrow {
       display: inline-block;
-      font-size: 0.78rem; letter-spacing: 0.22em; text-transform: uppercase;
+      font-size: 0.9rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase;
       color: var(--orange);
-      border: 1px solid rgba(249, 160, 63, 0.4); border-radius: 999px;
-      padding: 6px 14px; margin-bottom: 22px;
+      border: 1px solid rgba(249, 160, 63, 0.5); border-radius: 999px;
+      padding: 8px 18px; margin-bottom: 24px;
     }
+    .creds {
+      display: flex; flex-wrap: wrap; gap: 14px 44px;
+      margin-top: 40px; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .creds .k { font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--muted); }
+    .creds .v { font-weight: 600; font-size: 1.02rem; }
     h1 {
-      font-size: clamp(2.4rem, 5.4vw, 4.2rem);
+      font-size: clamp(2.4rem, 5.2vw, 4.8rem);
       line-height: 1.08; margin: 0 0 22px; letter-spacing: -0.01em;
     }
     .grad {
@@ -83,7 +91,7 @@
       box-shadow: 0 6px 26px rgba(224, 82, 127, 0.35);
     }
     .asteroid-wrap {
-      position: relative; width: 100%; max-width: 460px; margin: 0 auto;
+      position: relative; width: 100%; max-width: 640px; margin: 0 auto;
       aspect-ratio: 1 / 1;
       animation: float 9s ease-in-out infinite;
     }
@@ -103,7 +111,7 @@
     }
 
     /* ---------- Shared section styles ---------- */
-    section { max-width: 1150px; margin: 0 auto; padding: 70px 28px; }
+    section { max-width: var(--wrap); margin: 0 auto; padding: 70px 0; }
     .kicker { font-size: 0.78rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--orange); }
     h2 { font-size: clamp(1.7rem, 3.2vw, 2.4rem); margin: 6px 0 14px; line-height: 1.2; }
     .section-intro { color: var(--muted); max-width: 46em; margin: 0 0 34px; }
@@ -173,7 +181,7 @@
     .tl-item p { margin: 0; color: var(--muted); font-size: 0.95rem; max-width: 44em; }
 
     footer {
-      max-width: 1150px; margin: 0 auto; padding: 34px 28px 50px;
+      max-width: var(--wrap); margin: 0 auto; padding: 34px 0 50px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
       color: #7f84a6; font-size: 0.78rem;
     }
@@ -182,9 +190,33 @@
     .js .reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.7s ease, transform 0.7s ease; }
     .js .reveal.in { opacity: 1; transform: none; }
 
+    /* ---------- Desktop: put things side by side ---------- */
+    @media (min-width: 1100px) {
+      nav { padding-left: calc((100vw - var(--wrap)) / 2); padding-right: calc((100vw - var(--wrap)) / 2); }
+      /* heading on the left, content on the right */
+      .split { display: grid; grid-template-columns: minmax(300px, 1fr) 2.4fr; gap: 60px; align-items: start; }
+      .split .sec-head { position: sticky; top: 100px; }
+      .split .section-intro { margin-bottom: 0; }
+      /* design section: text and steps on the left, animated diagram on the right */
+      .split.design { grid-template-columns: 1fr 1.6fr; grid-template-rows: auto 1fr; row-gap: 26px; }
+      .split.design .sec-head { position: static; grid-column: 1; grid-row: 1; }
+      .split.design .steps { grid-column: 1; grid-row: 2; grid-template-columns: 1fr; gap: 14px; margin-top: 0; align-content: start; }
+      .split.design .demo { grid-column: 2; grid-row: 1 / 3; }
+      .split.design .steps .card { display: grid; grid-template-columns: auto 1fr; column-gap: 16px; padding: 16px 20px; }
+      .split.design .steps .step-num { grid-row: span 2; margin: 2px 0 0; }
+      /* roadmap runs left to right */
+      .timeline {
+        display: grid; grid-template-columns: repeat(5, 1fr); gap: 30px;
+        margin: 44px 0 0; padding: 30px 0 0; border-left: none; border-top: 2px solid var(--border);
+      }
+      .tl-item { padding-bottom: 0; }
+      .tl-item::before { left: 0; top: -40px; }
+    }
+
     /* ---------- Phones and small screens ---------- */
     @media (max-width: 820px) {
       .hero { grid-template-columns: 1fr; text-align: center; padding-top: 96px; }
+      .creds { justify-content: center; text-align: center; }
       .lead { margin-left: auto; margin-right: auto; }
       .buttons { justify-content: center; }
       .asteroid-wrap { max-width: 300px; }
@@ -215,15 +247,25 @@
   <!-- ================= HERO ================= -->
   <header class="hero" id="top">
     <div>
-      <div class="eyebrow">NASA Psyche Mission &middot; Student Capstone</div>
+      <div class="eyebrow">NASA Psyche Mission &middot; Capstone Project</div>
       <h1>Deploying <span class="grad">1&nbsp;km of cable</span> on a metal world</h1>
+      <p style="font-size: 1.25rem; margin: 0 0 14px;">
+        Engineering documentation by <strong class="grad">Vedaa Ubale</strong> &middot; Electrical Team
+      </p>
       <p class="lead">
-        We are a six-person engineering team at Arizona State University building a prototype
-        cable deployment system for asteroid Psyche, where gravity is only about 1.5% of Earth's.
+        A capstone project for NASA's Psyche Mission. I am part of a six-person engineering team at
+        Arizona State University building a prototype cable deployment system for asteroid Psyche,
+        where gravity is only about 1.5% of Earth's. This site documents my electrical work and the
+        project as a whole.
       </p>
       <div class="buttons">
         <a class="btn primary" href="#design">See how it works</a>
         <a class="btn" href="#teams">Meet the teams</a>
+      </div>
+      <div class="creds">
+        <div><div class="k">Mission</div><div class="v">NASA Psyche Mission</div></div>
+        <div><div class="k">Program</div><div class="v">Psyche Student Collaborations</div></div>
+        <div><div class="k">Course</div><div class="v">ASU Engineering Capstone</div></div>
       </div>
     </div>
     <div class="asteroid-wrap">
@@ -241,14 +283,16 @@
   </section>
 
   <!-- ================= THE CHALLENGE ================= -->
-  <section id="challenge">
-    <div class="kicker reveal">The challenge</div>
-    <h2 class="reveal">Nothing built for the Moon works here</h2>
-    <p class="section-intro reveal">
-      Future surface missions to Psyche would need to lay a 1 km instrument cable across the asteroid.
-      Today there is no proven way to do that. Existing cable-laying concepts were designed for the Moon,
-      where gravity is far stronger, and they cannot be reused as they are.
-    </p>
+  <section id="challenge" class="split">
+    <div class="sec-head">
+      <div class="kicker reveal">The challenge</div>
+      <h2 class="reveal">Nothing built for the Moon works here</h2>
+      <p class="section-intro reveal">
+        Future surface missions to Psyche would need to lay a 1 km instrument cable across the asteroid.
+        Today there is no proven way to do that. Existing cable-laying concepts were designed for the Moon,
+        where gravity is far stronger, and they cannot be reused as they are.
+      </p>
+    </div>
     <div class="grid-3">
       <div class="card reveal">
         <h3>Almost no gravity</h3>
@@ -266,15 +310,17 @@
   </section>
 
   <!-- ================= THE DESIGN ================= -->
-  <section id="design">
-    <div class="kicker reveal">Our design</div>
-    <h2 class="reveal">A motor-driven dual-wheel feed</h2>
-    <p class="section-intro reveal">
-      The cable passes between two opposing grooved wheels that pinch it. Each wheel has its own motor,
-      so spinning them feeds the cable out through guide tubes. A sensor at the exit watches for a node
-      near the end of the cable and tells the motor controller to ramp down, bringing the cable to a
-      smooth stop without a brake that would add tension.
-    </p>
+  <section id="design" class="split design">
+    <div class="sec-head">
+      <div class="kicker reveal">Our design</div>
+      <h2 class="reveal">A motor-driven dual-wheel feed</h2>
+      <p class="section-intro reveal">
+        The cable passes between two opposing grooved wheels that pinch it. Each wheel has its own motor,
+        so spinning them feeds the cable out through guide tubes. A sensor at the exit watches for a node
+        near the end of the cable and tells the motor controller to ramp down, bringing the cable to a
+        smooth stop without a brake that would add tension.
+      </p>
+    </div>
 
     <div class="card demo reveal" id="demo">
       <svg viewBox="0 0 800 400" role="img" aria-label="Animated diagram of the dual-wheel cable feed">
@@ -354,12 +400,15 @@
   </section>
 
   <!-- ================= TEAMS ================= -->
-  <section id="teams">
-    <div class="kicker reveal">The team</div>
-    <h2 class="reveal">Six engineers, three subteams</h2>
-    <p class="section-intro reveal">
-      The project is split into three two-person subteams that design, build, and test in parallel.
-    </p>
+  <section id="teams" class="split">
+    <div class="sec-head">
+      <div class="kicker reveal">The team</div>
+      <h2 class="reveal">Six engineers, three subteams</h2>
+      <p class="section-intro reveal">
+        The project is split into three two-person subteams that design, build, and test in parallel.
+        I work on the electrical subteam, so this site goes deepest on the electrical design.
+      </p>
+    </div>
     <!--
       TO ADD NAMES: put a line like  <p>Jane Doe &middot; John Smith</p>  under any <h3> below.
       TO LINK A CARD TO ITS OWN PAGE: once you create electrical.html, change
@@ -368,9 +417,11 @@
         <a class="soon" href="electrical.html">Read more &rarr;</a>
     -->
     <div class="grid-3">
-      <div class="card reveal">
-        <div class="team-tag">Electrical</div>
+      <div class="card reveal" style="border-color: rgba(249, 160, 63, 0.7);">
+        <div class="team-tag" style="background: rgba(249, 160, 63, 0.15); color: var(--orange);">Electrical &middot; My team</div>
         <h3>Power, sensing, and control</h3>
+        <!-- To add your teammate: change the line below to  Vedaa Ubale &middot; Teammate Name -->
+        <p style="color: var(--text); font-weight: 600; margin-bottom: 8px;">Vedaa Ubale</p>
         <p>Drives the motors, reads the sensors, and runs the ramp-down sequence that stops the cable.</p>
         <ul>
           <li>Motor drivers and speed control</li>
@@ -441,6 +492,7 @@
   </section>
 
   <footer>
+    <p style="color: var(--text); font-size: 0.95rem;">Site and documentation by Vedaa Ubale.</p>
     <!-- Check this wording against the disclaimer your sponsor gave you before publishing. -->
     <p>
       This work was created in partial fulfillment of Arizona State University Capstone Course "EGR 401".
