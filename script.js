@@ -1,43 +1,30 @@
 // ---------- twinkling star background ----------
 
-const canvas = document.getElementById('stars');
-const ctx = canvas.getContext('2d');
-const starColors = ['white', 'white', 'white', '#bcd4ff', '#ffd9b0'];
-let stars = [];
+// uses particles.js (https://github.com/VincentGarreau/particles.js)
 
-function makeStars() {
-  canvas.width = window.innerWidth;
-  canvas.height = window.innerHeight;
-  stars = [];
-  for (let i = 0; i < 400; i++) {
-    stars.push({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      size: Math.random() * 1.4 + 0.3,
-      speed: Math.random() * 3 + 1.5,          // how fast it twinkles
-      offset: Math.random() * 6.28,            // so they don't all blink together
-      color: starColors[Math.floor(Math.random() * starColors.length)]
-    });
-  }
-}
-
-function drawStars() {
-  const time = Date.now() / 1000;
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  for (const star of stars) {
-    // sin goes between -1 and 1, so brightness goes between 0.25 and 1
-    ctx.globalAlpha = 0.625 + 0.375 * Math.sin(time * star.speed + star.offset);
-    ctx.fillStyle = star.color;
-    ctx.beginPath();
-    ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  requestAnimationFrame(drawStars);
-}
-
-window.addEventListener('resize', makeStars);
-makeStars();
-drawStars();
+particlesJS('stars', {
+  particles: {
+    number: { value: 260, density: { enable: true, value_area: 800 } },
+    color: { value: ['#ffffff', '#ffffff', '#bcd4ff', '#ffd9b0'] },
+    shape: { type: 'circle' },
+    size: { value: 1.7, random: true },
+    opacity: {
+      value: 1,
+      random: true,
+      anim: { enable: true, speed: 2, opacity_min: 0.2, sync: false }   // the twinkle
+    },
+    line_linked: { enable: false },
+    move: { enable: true, speed: 0.12, direction: 'none', random: true, out_mode: 'out' }   // very slow drift
+  },
+  interactivity: {
+    events: {
+      onhover: { enable: false },
+      onclick: { enable: false },
+      resize: true
+    }
+  },
+  retina_detect: true
+});
 
 
 // ---------- cable feed demo ----------
@@ -151,4 +138,3 @@ const observer = new IntersectionObserver(function (entries) {
 document.querySelectorAll('.reveal').forEach(function (element) {
   observer.observe(element);
 });
-
