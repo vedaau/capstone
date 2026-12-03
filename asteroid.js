@@ -66,8 +66,32 @@ function resizeAsteroid() {
 window.addEventListener('resize', resizeAsteroid);
 resizeAsteroid();
 
+// drag the asteroid with the mouse (or a finger) to spin it
+let dragging = false;
+let lastX = 0;
+let lastY = 0;
+
+asteroidCanvas.addEventListener('pointerdown', function (event) {
+  dragging = true;
+  lastX = event.clientX;
+  lastY = event.clientY;
+  asteroidCanvas.setPointerCapture(event.pointerId);
+});
+
+asteroidCanvas.addEventListener('pointermove', function (event) {
+  if (!dragging) return;
+  asteroid.rotation.y += (event.clientX - lastX) * 0.01;
+  asteroid.rotation.x += (event.clientY - lastY) * 0.01;
+  lastX = event.clientX;
+  lastY = event.clientY;
+});
+
+asteroidCanvas.addEventListener('pointerup', function () { dragging = false; });
+asteroidCanvas.addEventListener('pointercancel', function () { dragging = false; });
+
 function animate() {
-  asteroid.rotation.y += 0.0037;
+  // keeps slowly turning on its own unless someone is holding it
+  if (!dragging) asteroid.rotation.y += 0.0037;
   renderer.render(scene, camera);
   requestAnimationFrame(animate);
 }
