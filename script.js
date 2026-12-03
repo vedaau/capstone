@@ -5,7 +5,7 @@
 particlesJS('stars', {
   particles: {
     number: { value: 260, density: { enable: true, value_area: 800 } },
-    color: { value: ['#ffffff', '#ffffff', '#bcd4ff', '#ffd9b0'] },
+    color: { value: ['#ffffff', '#ffffff', '#bcd4ff', '#f3c9cf'] },
     shape: { type: 'circle' },
     size: { value: 1.7, random: true },
     opacity: {
@@ -27,14 +27,72 @@ particlesJS('stars', {
 });
 
 
+// ---------- cable along the nav bar ----------
+// the further you scroll, the more cable is "deployed" (0 m at the top, 1000 m at the bottom)
+
+const scrollCable = document.getElementById('scrollCable');
+const scrollMeters = document.getElementById('scrollMeters');
+
+function updateScrollCable() {
+  const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+  const fraction = window.scrollY / scrollable;
+  scrollCable.style.width = (fraction * 100) + '%';
+
+  // the wheel at the end of the cable rolls as the page moves
+  document.getElementById('scrollWheel').style.transform = 'rotate(' + window.scrollY + 'deg)';
+  scrollMeters.textContent = Math.round(fraction * 1000);
+}
+
+window.addEventListener('scroll', updateScrollCable);
+updateScrollCable();
+
+
+// ---------- gravity comparison ----------
+// the same 1 m drop on Earth and on Psyche (about 1.5% of Earth's gravity), at roughly real speed
+
+const DROP_HEIGHT = 1;                   // meters
+const EARTH_GRAVITY = 9.81;              // m/s^2
+const PSYCHE_GRAVITY = 9.81 * 0.015;     // m/s^2
+
+const earthBall = document.getElementById('earthBall');
+const psycheBall = document.getElementById('psycheBall');
+let dropTime = 0;   // seconds since the balls were let go
+
+function updateDrop() {
+  dropTime += 0.02;
+
+  // distance fallen = 1/2 * g * t^2, and it stops at the ground
+  const earthFall = Math.min(0.5 * EARTH_GRAVITY * dropTime * dropTime, DROP_HEIGHT);
+  const psycheFall = Math.min(0.5 * PSYCHE_GRAVITY * dropTime * dropTime, DROP_HEIGHT);
+
+  // in the drawing the ball starts at y = 25 and the ground is 88 px lower
+  earthBall.setAttribute('cy', 25 + earthFall / DROP_HEIGHT * 88);
+  psycheBall.setAttribute('cy', 25 + psycheFall / DROP_HEIGHT * 88);
+
+  // the timers stop when each ball lands
+  const earthLanding = Math.sqrt(2 * DROP_HEIGHT / EARTH_GRAVITY);
+  const psycheLanding = Math.sqrt(2 * DROP_HEIGHT / PSYCHE_GRAVITY);
+  document.getElementById('earthTime').textContent = Math.min(dropTime, earthLanding).toFixed(2) + ' s';
+  document.getElementById('psycheTime').textContent = Math.min(dropTime, psycheLanding).toFixed(2) + ' s';
+
+  // wait a moment after the Psyche ball lands, then drop them again
+  if (dropTime > psycheLanding + 1.5) {
+    dropTime = 0;
+  }
+}
+
+setInterval(updateDrop, 20);
+
+
 // ---------- cable feed demo ----------
 // Not real data. It just shows the control sequence:
-// feed at full speed -> sensor sees the node -> ramp motors down -> stop at 1000 m
+// feed at the set speed -> sensor sees the node -> ramp motors down -> stop at 1000 m
 
 const TOTAL_LENGTH = 1000;   // meters
-const NODE_POSITION = 900;   // node passes the sensor here
 
 const runButton = document.getElementById('runBtn');
+const speedSlider = document.getElementById('speedSlider');
+const nodeSlider = document.getElementById('nodeSlider');
 const wheelA = document.getElementById('wheelA');
 const wheelB = document.getElementById('wheelB');
 const spool = document.getElementById('spool');
@@ -58,20 +116,26 @@ function startDeployment() {
 }
 
 function updateDemo() {
+  // the two sliders under the diagram
+  const feedSpeed = Number(speedSlider.value);       // 0.5x to 3x
+  const nodePosition = Number(nodeSlider.value);     // where on the cable the node is, in meters
+  document.getElementById('speedLabel').textContent = feedSpeed;
+  document.getElementById('nodeLabel').textContent = nodePosition;
+
   let status = 'Standby';
 
   if (running) {
     status = 'Feeding cable';
 
     // once the node is detected, slow down as we get closer to the end
-    if (deployed >= NODE_POSITION) {
-      motorSpeed = (TOTAL_LENGTH - deployed) / (TOTAL_LENGTH - NODE_POSITION);
+    if (deployed >= nodePosition) {
+      motorSpeed = (TOTAL_LENGTH - deployed) / (TOTAL_LENGTH - nodePosition);
       if (motorSpeed < 0.05) motorSpeed = 0.05;
       status = 'Node detected, ramping down';
     }
 
-    deployed += motorSpeed * 2.5;
-    wheelAngle += motorSpeed * 6;
+    deployed += motorSpeed * 2.5 * feedSpeed;
+    wheelAngle += motorSpeed * 6 * feedSpeed;
 
     if (deployed >= TOTAL_LENGTH) {
       deployed = TOTAL_LENGTH;
@@ -92,22 +156,22 @@ function updateDemo() {
   spool.setAttribute('transform', 'rotate(' + wheelAngle + ' 110 200)');
   cable.setAttribute('stroke-dashoffset', -wheelAngle);
 
-  // the node shows up near the end of the cable and slides toward the sensor
-  const nodeX = 174 + (deployed - 780) * 4;
+  // the node slides along the cable and is under the sensor (x = 654) when deployed = nodePosition
+  const nodeX = 654 + (deployed - nodePosition) * 4;
   node.setAttribute('cx', nodeX);
-  if (deployed >= 780 && nodeX < 780) {
+  if (running && nodeX > 174 && nodeX < 740) {
     node.setAttribute('visibility', 'visible');
   } else {
     node.setAttribute('visibility', 'hidden');
   }
 
   // sensor light: grey = off, green = feeding, pink = node detected
-  if (deployed >= NODE_POSITION) {
-    led.setAttribute('fill', '#e0527f');
+  if (hasRun && deployed >= nodePosition) {
+    led.setAttribute('fill', '#ebb0c0');
   } else if (running) {
     led.setAttribute('fill', '#5fe08a');
   } else {
-    led.setAttribute('fill', '#3a3f66');
+    led.setAttribute('fill', '#3a3c4a');
   }
 
   document.getElementById('length').textContent = Math.round(deployed);
@@ -120,11 +184,43 @@ runButton.addEventListener('click', startDeployment);
 setInterval(updateDemo, 20);
 
 
+// ---------- count the key numbers up from zero ----------
+// each number in index.html has data-target (and optional data-prefix / data-suffix / data-decimals)
+
+function countUp(element) {
+  const target = Number(element.dataset.target);
+  const decimals = Number(element.dataset.decimals || 0);
+  const prefix = element.dataset.prefix || '';
+  const suffix = element.dataset.suffix || '';
+  const totalSteps = 60;
+  let step = 0;
+
+  const timer = setInterval(function () {
+    step++;
+    const value = target * step / totalSteps;
+    const text = value.toLocaleString('en-US', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    });
+    element.textContent = prefix + text + suffix;
+
+    if (step == totalSteps) {
+      clearInterval(timer);
+    }
+  }, 25);
+}
+
+
 // ---------- fade sections in when you scroll to them ----------
 
 const observer = new IntersectionObserver(function (entries) {
   for (const entry of entries) {
     if (entry.isIntersecting) {
+      // the first time a number box shows up, count it up
+      if (entry.target.classList.contains('stat') && !entry.target.classList.contains('in')) {
+        countUp(entry.target.querySelector('.num'));
+      }
+
       entry.target.classList.add('in');
 
       // start the demo the first time it comes on screen
