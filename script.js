@@ -56,9 +56,12 @@ const PSYCHE_GRAVITY = 9.81 * 0.015;     // m/s^2
 
 const earthBall = document.getElementById('earthBall');
 const psycheBall = document.getElementById('psycheBall');
-let dropTime = 0;   // seconds since the balls were let go
+let dropTime = 0;          // seconds since the balls were let go
+let dropStarted = false;   // stays false until you scroll to the challenge section
 
 function updateDrop() {
+  if (!dropStarted) return;
+
   dropTime += 0.02;
 
   // distance fallen = 1/2 * g * t^2, and it stops at the ground
@@ -222,6 +225,12 @@ const observer = new IntersectionObserver(function (entries) {
       }
 
       entry.target.classList.add('in');
+
+      // let the balls go from the top every time the drop comes on screen
+      if (entry.target.classList.contains('drop')) {
+        dropTime = 0;
+        dropStarted = true;
+      }
 
       // start the demo the first time it comes on screen
       if (entry.target.id == 'demo' && !hasRun) {
